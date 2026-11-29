@@ -105,10 +105,8 @@ spec:
     service:
       annotations: {}
       enabled: true
-      externalIPs: []
       labels: {}
-      loadBalancerSourceRanges: []
       spec:
+        type: LoadBalancer
         externalTrafficPolicy: Local
         loadBalancerIP: "${TRAEFIK_INTERNAL_IP}"
-      type: LoadBalancer

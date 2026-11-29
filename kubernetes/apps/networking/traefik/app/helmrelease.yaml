@@ -155,13 +155,11 @@ spec:
     service:
       annotations: {}
       enabled: true
-      externalIPs: []
       labels: {}
-      loadBalancerSourceRanges: []
       spec:
+        type: LoadBalancer
         loadBalancerIP: "${TRAEFIK_EXTERNAL_IP}"
         externalTrafficPolicy: Local
-      type: LoadBalancer
     metrics:
       prometheus:
         enabled: true
