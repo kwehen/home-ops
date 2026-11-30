@@ -5,7 +5,7 @@ metadata:
 subjects:
 - kind: ServiceAccount
   name: hermes
-  apiGroup: rbac.authorization.k8s.io
+  namespace: ai
 roleRef:
   kind: ClusterRole
   name: hermes-cluster-read
