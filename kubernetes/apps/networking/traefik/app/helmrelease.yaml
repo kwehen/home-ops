@@ -56,6 +56,27 @@ spec:
         http:
           enabled: true
           endpoint: "http://datadog-agent.monitoring.svc.cluster.local:4318/v1/traces"
+    gatewayClass:
+      enabled: true
+      name: traefik-external
+    gateway:
+      enabled: true
+      name: traefik-external
+      listeners:
+        web:
+          port: 8000
+          protocol: HTTP
+          namespacePolicy:
+            from: All
+        websecure:
+          port: 8443
+          protocol: HTTPS
+          hostname: "*.${EXTERNAL_DOMAIN}"
+          namespacePolicy:
+            from: All
+          certificateRefs:
+            - kind: Secret
+              name: external-default-tls
     ingressRoute:
       dashboard:
         enabled: true

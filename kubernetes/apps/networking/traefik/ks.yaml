@@ -125,8 +125,6 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  dependsOn:
-    - name: traefik
   path: ./kubernetes/apps/networking/traefik/crds
   prune: true
   sourceRef:
