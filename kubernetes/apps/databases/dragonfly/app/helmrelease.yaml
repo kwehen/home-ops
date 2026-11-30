@@ -68,6 +68,8 @@ spec:
                 cpu: 500m
                 memory: 128Mi
         pod:
+          # app-template v5 no longer mounts the ServiceAccount token by default; the operator needs the Kubernetes API
+          automountServiceAccountToken: true
           topologySpreadConstraints:
             - maxSkew: 1
               topologyKey: kubernetes.io/hostname
