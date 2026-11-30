@@ -77,6 +77,8 @@ spec:
           default: true
         exposedPort: 8082
     providers:
+      kubernetesGateway:
+        enabled: true
       kubernetesCRD:
         allowExternalNameServices: true
         allowCrossNamespace: true
