@@ -47,18 +47,15 @@ spec:
         ports:
           http:
             port: 80
-    # ingress:
-    #   app:
-    #     className: traefik-external
-    #     # annotations:
-    #     #   traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
-    #     hosts:
-    #       - host: &host tools.${EXTERNAL_DOMAIN}
-    #         paths:
-    #           - path: /
-    #             service:
-    #               identifier: app
-    #               port: http
-    #     tls:
-    #       - hosts: [*host]
-    #         secretName: "it-tools-tls"
+    route:
+      app:
+        hostnames:
+          - "tools.${EXTERNAL_DOMAIN}"
+        parentRefs:
+          - name: traefik-external
+            namespace: networking
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 80
