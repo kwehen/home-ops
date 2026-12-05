@@ -59,6 +59,8 @@ spec:
     gatewayClass:
       enabled: true
       name: traefik-internal
+      labels:
+        gateway-class: traefik-internal
     gateway:
       enabled: true
       name: traefik-internal
@@ -100,6 +102,9 @@ spec:
     providers:
       kubernetesGateway:
         enabled: true
+        # Only watch this release's GatewayClass. Without this, both Traefik
+        # deployments reconcile both Gateways and fight over their status.
+        labelSelector: gateway-class=traefik-internal
       kubernetesCRD:
         allowExternalNameServices: true
         allowCrossNamespace: true
