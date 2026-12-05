@@ -59,6 +59,8 @@ spec:
     gatewayClass:
       enabled: true
       name: traefik-external
+      labels:
+        gateway-class: traefik-external
     gateway:
       enabled: true
       name: traefik-external
@@ -159,6 +161,9 @@ spec:
     providers:
       kubernetesGateway:
         enabled: true
+        # Only watch this release's GatewayClass. Without this, both Traefik
+        # deployments reconcile both Gateways and fight over their status.
+        labelSelector: gateway-class=traefik-external
       kubernetesCRD:
         allowExternalNameServices: true
         allowCrossNamespace: true
