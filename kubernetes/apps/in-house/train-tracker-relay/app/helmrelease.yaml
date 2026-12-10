@@ -39,7 +39,7 @@ spec:
           app:
             image:
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/relay
-              tag: 0.1.0
+              tag: 0.2.0
             env:
               RELAY_HOST: 0.0.0.0
               RELAY_PORT: "8090"
