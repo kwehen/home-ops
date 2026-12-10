@@ -28,34 +28,65 @@ spec:
         fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
+      # Datadog unified service tagging (SSI reads these). Keep the version in step with the image tag.
+      labels:
+        tags.datadoghq.com/service: *app
+        tags.datadoghq.com/env: prod
+        tags.datadoghq.com/version: "0.3.0"
+      annotations:
+        ad.datadoghq.com/app.checks: |
+          {"openmetrics": {"init_config": {}, "instances": [{
+            "openmetrics_endpoint": "http://%%host%%:8090/metrics",
+            "namespace": "train_tracker_relay",
+            "metrics": ["relay_.*"]}]}}
     controllers:
-      train-tracker-relay:
-        # Cache, coalescing, rate limits and daily budgets are per instance.
-        replicas: 1
+      # Stateless; serves boards from the shared store. Replicas are owned by the HPA.
+      api:
+        replicas: null
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
+        # 70 % of the 250m request ≈ 65 req/s per pod (metrics-server).
+        horizontalPodAutoscaler:
+          minReplicas: 2
+          maxReplicas: 10
+          metrics:
+            - type: Resource
+              resource:
+                name: cpu
+                target:
+                  type: Utilization
+                  averageUtilization: 70
+        podDisruptionBudget:
+          minAvailable: 1
         containers:
           app:
-            image:
+            image: &image
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/relay
-              tag: 0.2.0
+              tag: 0.3.0
             env:
+              RELAY_ROLE: api
               RELAY_HOST: 0.0.0.0
               RELAY_PORT: "8090"
               RELAY_PROVIDERS: cta_train,cta_bus
               RELAY_ALLOW_ANONYMOUS: "0"
               RELAY_LOG_LEVEL: info
-            envFrom:
+              RELAY_STORE_URL: redis://dragonfly.databases.svc.cluster.local:6379/0
+              RELAY_STORE_PREFIX: tw
+              DD_TRACE_OTEL_ENABLED: "true"
+              # Keeps CTA URLs (with keys) out of spans.
+              DD_TRACE_HTTPLIB_ENABLED: "false"
+              DD_HTTP_CLIENT_TAG_QUERY_STRING: "false"
+            envFrom: &envFrom
             - secretRef:
                 name: train-tracker-relay-secret
-            securityContext:
+            securityContext: &securityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities:
                 drop:
                   - ALL
-            probes:
+            probes: &probes
               # Generous startup budget: Datadog SSI injects into Python pods.
               startup:
                 enabled: true
@@ -87,15 +118,61 @@ spec:
                   periodSeconds: 10
                   timeoutSeconds: 3
                   failureThreshold: 3
+            # No CPU limit: throttling shows up as tail latency.
             resources:
               requests:
-                cpu: 10m
-                memory: 32Mi
+                cpu: 250m
+                memory: 96Mi
+              limits:
+                memory: 512Mi
+      # Keeps watched keys fresh; one replica holds the lease, the other stands by.
+      # RollingUpdate is safe: /readyz doesn't depend on the lease, the new pod starts as standby
+      # and takes over within RELAY_LEASE_MS (10 s) once the old leader stops.
+      fetcher:
+        replicas: 2
+        strategy: RollingUpdate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        podDisruptionBudget:
+          maxUnavailable: 1
+        # Prefer the leader and standby on different nodes, but never block scheduling.
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: ScheduleAnyway
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: *app
+                  app.kubernetes.io/instance: *app
+                  app.kubernetes.io/controller: fetcher
+        containers:
+          app:
+            image: *image
+            # Uses the CTA keys from the secret; ignores RELAY_DEVICE_TOKENS.
+            env:
+              RELAY_ROLE: fetcher
+              RELAY_HOST: 0.0.0.0
+              RELAY_PORT: "8090"
+              RELAY_PROVIDERS: cta_train,cta_bus
+              RELAY_LOG_LEVEL: info
+              RELAY_STORE_URL: redis://dragonfly.databases.svc.cluster.local:6379/0
+              RELAY_STORE_PREFIX: tw
+              DD_TRACE_OTEL_ENABLED: "true"
+              DD_TRACE_HTTPLIB_ENABLED: "false"
+              DD_HTTP_CLIENT_TAG_QUERY_STRING: "false"
+            envFrom: *envFrom
+            securityContext: *securityContext
+            probes: *probes
+            resources:
+              requests:
+                cpu: 50m
+                memory: 96Mi
               limits:
                 memory: 512Mi
     service:
       app:
-        controller: *app
+        controller: api
         ports:
           http:
             port: 8090

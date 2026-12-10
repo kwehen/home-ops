@@ -9,6 +9,7 @@ spec:
   targetNamespace: in-house
   dependsOn:
     - name: external-secrets
+    - name: dragonfly-cluster
   path: ./kubernetes/apps/in-house/train-tracker-relay/app
   prune: true
   sourceRef:
