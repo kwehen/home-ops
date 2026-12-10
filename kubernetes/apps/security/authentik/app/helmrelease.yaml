@@ -91,6 +91,7 @@ spec:
           cpu: 30m
           memory: 500Mi
         limits:
+          cpu: 500m
           memory: 2Gi
   valuesFrom:
     - kind: Secret
