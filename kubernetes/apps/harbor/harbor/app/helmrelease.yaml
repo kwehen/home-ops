@@ -67,3 +67,18 @@ spec:
           storageClass: longhorn
           size: 30Gi
     existingSecretAdminPassword: harbor-admin-password
+    # Database on the shared Postgres LXC (postgres.${INTERNAL_DOMAIN}), not in-cluster.
+    # Password comes from Secret harbor-postgres (Vault kube/harbor-postgres, key "password").
+    database:
+      type: external
+      external:
+        host: postgres.${INTERNAL_DOMAIN}
+        port: "5432"
+        username: harbor
+        coreDatabase: registry
+        existingSecret: harbor-postgres
+        sslmode: disable
+      # Per pod (core, exporter). The LXC allows 100 connections in total and
+      # the harbor role is capped at 60.
+      maxIdleConns: 5
+      maxOpenConns: 20
