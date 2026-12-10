@@ -67,6 +67,10 @@ spec:
           storageClass: longhorn
           size: 30Gi
     existingSecretAdminPassword: harbor-admin-password
+    # registry and jobservice mount ReadWriteOnce Longhorn volumes: a rolling
+    # update's new pod can't attach while the old one holds the volume.
+    updateStrategy:
+      type: Recreate
     # Database on the shared Postgres LXC (postgres.${INTERNAL_DOMAIN}), not in-cluster.
     # Password comes from Secret harbor-postgres (Vault kube/harbor-postgres, key "password").
     database:
