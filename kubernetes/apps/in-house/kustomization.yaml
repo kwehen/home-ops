@@ -11,3 +11,4 @@ resources:
   # - ./weatherbot/ks.yaml
   # - ./affirmations/ks.yaml
   # - ./tasks/ks.yaml
+  - ./train-tracker-relay/ks.yaml
