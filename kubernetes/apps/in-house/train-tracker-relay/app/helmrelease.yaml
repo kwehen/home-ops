@@ -32,7 +32,7 @@ spec:
       labels:
         tags.datadoghq.com/service: *app
         tags.datadoghq.com/env: prod
-        tags.datadoghq.com/version: "0.3.0"
+        tags.datadoghq.com/version: "0.4.1"
       annotations:
         ad.datadoghq.com/app.checks: |
           {"openmetrics": {"init_config": {}, "instances": [{
@@ -63,12 +63,12 @@ spec:
           app:
             image: &image
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/relay
-              tag: 0.3.0
+              tag: 0.4.1
             env:
               RELAY_ROLE: api
               RELAY_HOST: 0.0.0.0
               RELAY_PORT: "8090"
-              RELAY_PROVIDERS: cta_train,cta_bus
+              RELAY_PROVIDERS: cta_train,cta_bus,metra
               RELAY_ALLOW_ANONYMOUS: "0"
               RELAY_LOG_LEVEL: info
               RELAY_STORE_URL: redis://dragonfly.databases.svc.cluster.local:6379/0
@@ -154,7 +154,7 @@ spec:
               RELAY_ROLE: fetcher
               RELAY_HOST: 0.0.0.0
               RELAY_PORT: "8090"
-              RELAY_PROVIDERS: cta_train,cta_bus
+              RELAY_PROVIDERS: cta_train,cta_bus,metra
               RELAY_LOG_LEVEL: info
               RELAY_STORE_URL: redis://dragonfly.databases.svc.cluster.local:6379/0
               RELAY_STORE_PREFIX: tw
