@@ -32,7 +32,7 @@ spec:
       labels:
         tags.datadoghq.com/service: *app
         tags.datadoghq.com/env: prod
-        tags.datadoghq.com/version: "0.4.1"
+        tags.datadoghq.com/version: "0.5.0"
       annotations:
         ad.datadoghq.com/app.checks: |
           {"openmetrics": {"init_config": {}, "instances": [{
@@ -63,7 +63,7 @@ spec:
           app:
             image: &image
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/relay
-              tag: 0.4.1
+              tag: 0.5.0
             env:
               RELAY_ROLE: api
               RELAY_HOST: 0.0.0.0
@@ -73,6 +73,11 @@ spec:
               RELAY_LOG_LEVEL: info
               RELAY_STORE_URL: redis://dragonfly.databases.svc.cluster.local:6379/0
               RELAY_STORE_PREFIX: tw
+              # Boards, pairing and cloud config; RELAY_DATABASE_URL and RELAY_SERVICE_TOKENS come
+              # from the secret. The setup app owns and migrates the schema.
+              SETUP_PUBLIC_URL: https://train-setup.${EXTERNAL_DOMAIN}
+              # 10 api pods max x 2 + 2 setup pods x 5 = 30, under the role limit of 40.
+              RELAY_DATABASE_POOL_MAX: "2"
               DD_TRACE_OTEL_ENABLED: "true"
               # Keeps CTA URLs (with keys) out of spans.
               DD_TRACE_HTTPLIB_ENABLED: "false"
@@ -149,9 +154,12 @@ spec:
         containers:
           app:
             image: *image
-            # Uses the CTA keys from the secret; ignores RELAY_DEVICE_TOKENS.
+            # Uses the CTA and Metra keys from the secret; ignores the device and service tokens.
             env:
               RELAY_ROLE: fetcher
+              # Overrides the secret's value: the fetcher needs no Postgres, and with it set
+              # /readyz would ping the database and hold a pooled connection.
+              RELAY_DATABASE_URL: ""
               RELAY_HOST: 0.0.0.0
               RELAY_PORT: "8090"
               RELAY_PROVIDERS: cta_train,cta_bus,metra
