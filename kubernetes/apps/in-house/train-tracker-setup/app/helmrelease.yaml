@@ -32,7 +32,7 @@ spec:
       labels:
         tags.datadoghq.com/service: *app
         tags.datadoghq.com/env: prod
-        tags.datadoghq.com/version: "0.1.0"
+        tags.datadoghq.com/version: "0.1.1"
       annotations:
         ad.datadoghq.com/app.checks: |
           {"openmetrics": {"init_config": {}, "instances": [{
@@ -64,7 +64,7 @@ spec:
           app:
             image:
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/setup
-              tag: 0.1.0
+              tag: 0.1.1
             env:
               SETUP_PORT: "8080"
               SETUP_PUBLIC_URL: https://train-setup.${EXTERNAL_DOMAIN}
