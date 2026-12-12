@@ -16,11 +16,14 @@ spec:
   install:
     remediation:
       retries: 3
+  # authentik migrates its DB at startup; rolling back the pods afterwards leaves old code on a newer
+  # schema, so a failed upgrade stays failed (no rollback) for a human to look at.
+  timeout: 15m
   upgrade:
     cleanupOnFail: true
     remediation:
-      strategy: rollback
-      retries: 3
+      retries: 0
+      remediateLastFailure: false
   values:
     global:
       deploymentAnnotations:
@@ -76,13 +79,14 @@ spec:
             secretName: authentik-tls
     worker:
       # Probe timeouts raised from the chart default 3s: with Datadog APM injected,
-      # some requests and `ak healthcheck` runs exceed 3s and the pods restart-loop.
+      # `ak healthcheck` in the worker takes longer than 10s and the worker restart-looped
+      # (400+ restarts), which stopped its cleanup tasks and filled Postgres (2026-12-12).
       livenessProbe:
-        timeoutSeconds: 10
+        timeoutSeconds: 30
       readinessProbe:
-        timeoutSeconds: 10
+        timeoutSeconds: 30
       startupProbe:
-        timeoutSeconds: 10
+        timeoutSeconds: 30
       # autoscaling:
       #   enabled: true
       #   minReplicas: 2
