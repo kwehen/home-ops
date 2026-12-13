@@ -63,7 +63,7 @@ spec:
           app:
             image: &image
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/relay
-              tag: 0.5.1
+              tag: 0.5.2
             env:
               RELAY_ROLE: api
               RELAY_HOST: 0.0.0.0
