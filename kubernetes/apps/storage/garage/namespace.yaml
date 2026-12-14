@@ -1,0 +1,10 @@
+---
+# Own namespace rather than longhorn-system: Garage is an app, not part of Longhorn.
+# Prune disabled so removing the app from git never deletes the metadata PVC with it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: garage
+  labels:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    pod-security.kubernetes.io/enforce: 'restricted'

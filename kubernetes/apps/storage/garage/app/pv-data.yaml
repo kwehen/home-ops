@@ -1,0 +1,21 @@
+---
+# Garage's data_dir: the TrueNAS dataset `BiggerPool/garage` (50 GiB quota, owned by 1000:1000,
+# exported to the k8s nodes only, root squashed). Static and pre-bound to the claim the StatefulSet's
+# `data` volumeClaimTemplate creates for pod garage-0, so nothing else can take it.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: garage-data
+spec:
+  storageClassName: nfs
+  capacity:
+    storage: 50Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: garage
+    name: data-garage-0
+  nfs:
+    server: ${NFS_SERVER_IP}
+    path: "${NFS_POOL_PATH}/garage"
