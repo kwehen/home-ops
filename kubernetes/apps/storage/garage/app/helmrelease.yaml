@@ -25,6 +25,9 @@ spec:
   values:
     # Datadog unified service tagging (logs). Keep the version in step with the chart's appVersion.
     commonLabels:
+      # The Datadog admission webhook injects a hostPath volume (APM socket), which the
+      # namespace's PSA "restricted" level forbids; Garage (Rust) has no SSI library anyway.
+      admission.datadoghq.com/enabled: "false"
       tags.datadoghq.com/service: garage
       tags.datadoghq.com/env: prod
       tags.datadoghq.com/version: "2.6.0"
