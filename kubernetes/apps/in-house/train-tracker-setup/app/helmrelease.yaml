@@ -32,7 +32,7 @@ spec:
       labels:
         tags.datadoghq.com/service: *app
         tags.datadoghq.com/env: prod
-        tags.datadoghq.com/version: "0.1.1"
+        tags.datadoghq.com/version: "0.2.0"
       annotations:
         ad.datadoghq.com/app.checks: |
           {"openmetrics": {"init_config": {}, "instances": [{
@@ -41,7 +41,8 @@ spec:
             "metrics": ["setup_.*"]}]}}
     controllers:
       # Stateless; boards, sessions and configs live in Postgres. Every replica applies
-      # pending migrations at start-up under an advisory lock, before relay 0.5.0 needs them.
+      # pending migrations at start-up under an advisory lock (0003: firmware updates for relay 0.6.0;
+      # the relay serves configs without update offers until it has run).
       setup:
         replicas: 2
         strategy: RollingUpdate
@@ -64,17 +65,21 @@ spec:
           app:
             image:
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/setup
-              tag: 0.1.1
+              tag: 0.2.0
             env:
               SETUP_PORT: "8080"
               SETUP_PUBLIC_URL: https://train-setup.${EXTERNAL_DOMAIN}
               # In-cluster relay api Service, not through Cloudflare.
               SETUP_RELAY_URL: http://train-tracker-relay.in-house.svc.cluster.local:8090
               SETUP_LOG_LEVEL: info
+              # Release/rollout admin API for tools/release.py, on loopback only: reach it with
+              # kubectl port-forward, never through a Service or route.
+              SETUP_ADMIN_HOST: 127.0.0.1
+              SETUP_ADMIN_PORT: "8081"
               DD_TRACE_OTEL_ENABLED: "true"
               # Relay calls carry the service token in a header; keep urllib spans off anyway.
               DD_TRACE_HTTPLIB_ENABLED: "false"
-            # DATABASE_URL, SETUP_RELAY_TOKEN
+            # DATABASE_URL, SETUP_RELAY_TOKEN, SETUP_ADMIN_TOKEN
             envFrom:
             - secretRef:
                 name: train-tracker-setup-secret

@@ -32,7 +32,7 @@ spec:
       labels:
         tags.datadoghq.com/service: *app
         tags.datadoghq.com/env: prod
-        tags.datadoghq.com/version: "0.5.1"
+        tags.datadoghq.com/version: "0.6.0"
       annotations:
         ad.datadoghq.com/app.checks: |
           {"openmetrics": {"init_config": {}, "instances": [{
@@ -63,7 +63,7 @@ spec:
           app:
             image: &image
               repository: registry.home.${INTERNAL_DOMAIN}/train-tracker/relay
-              tag: 0.5.3
+              tag: 0.6.0
             env:
               RELAY_ROLE: api
               RELAY_HOST: 0.0.0.0
@@ -78,6 +78,12 @@ spec:
               SETUP_PUBLIC_URL: https://train-setup.${EXTERNAL_DOMAIN}
               # 10 api pods max x 2 + 2 setup pods x 5 = 30, under the role limit of 40.
               RELAY_DATABASE_POOL_MAX: "2"
+              # OTA release files (/v1/firmware/*), proxied from Garage with the read-only key
+              # (RELAY_FIRMWARE_S3_ACCESS_KEY / _SECRET_KEY from the secret). Only the api serves
+              # /v1, so the fetcher gets no endpoint and leaves S3 off.
+              RELAY_FIRMWARE_S3_ENDPOINT: http://garage.garage.svc.cluster.local:3900
+              RELAY_FIRMWARE_S3_BUCKET: train-tracker-firmware
+              RELAY_FIRMWARE_S3_REGION: garage
               DD_TRACE_OTEL_ENABLED: "true"
               # Keeps CTA URLs (with keys) out of spans.
               DD_TRACE_HTTPLIB_ENABLED: "false"
