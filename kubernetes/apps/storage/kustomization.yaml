@@ -5,7 +5,9 @@ kind: Kustomization
 resources:
   # Pre Flux-Kustomizations
   - ./namespace.yaml
-  
+  - ./garage/namespace.yaml
+
   # Post Flux-Kustomizations
   - ./longhorn/ks.yaml
+  - ./garage/ks.yaml
   # - ./longhorn/externalsecret.yaml

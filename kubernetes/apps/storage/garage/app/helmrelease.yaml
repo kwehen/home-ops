@@ -1,0 +1,148 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: garage
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: garage
+      version: 0.10.8
+      sourceRef:
+        kind: HelmRepository
+        name: garage
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    # Datadog unified service tagging (logs). Keep the version in step with the chart's appVersion.
+    commonLabels:
+      tags.datadoghq.com/service: garage
+      tags.datadoghq.com/env: prod
+      tags.datadoghq.com/version: "2.6.0"
+    garage:
+      # Own garage.toml: the generated one always adds [kubernetes_discovery], which a single
+      # node does not need. Not `singleNode`: --single-node refuses to start once the layout
+      # version is above 1, and the bootstrap Job sets the capacity (layout version 2+).
+      # Secrets: rpc_secret is filled in by the chart's init container from garage-secret,
+      # the admin and metrics tokens come from the environment below.
+      existingRpcSecret: garage-secret
+      garageTomlString: |
+        metadata_dir = "/mnt/meta"
+        data_dir = "/mnt/data"
+
+        # sqlite + fsync: survives unclean shutdowns (lmdb can corrupt), at some write speed.
+        db_engine = "sqlite"
+        metadata_fsync = true
+        # Consistent copy in /mnt/meta/snapshots; Longhorn backs up the volume nightly.
+        metadata_auto_snapshot_interval = "24h"
+
+        replication_factor = 1
+        consistency_mode = "consistent"
+        compression_level = 1
+
+        rpc_bind_addr = "[::]:3901"
+        rpc_secret = "__RPC_SECRET_REPLACE__"
+
+        # No root_domain: path-style requests only. No [s3_web]: no website buckets.
+        [s3_api]
+        s3_region = "garage"
+        api_bind_addr = "[::]:3900"
+
+        [admin]
+        api_bind_addr = "[::]:3903"
+      # Only the namespaced Role for the GarageNode CRD (unused without discovery), no
+      # cluster-wide permission to create CRDs.
+      noClusterRole: true
+      kubernetesSkipCrd: true
+    deployment:
+      kind: StatefulSet
+      replicaCount: 1
+    initImage:
+      tag: "1.37"
+    environment:
+      - name: GARAGE_ADMIN_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: garage-secret
+            key: GARAGE_ADMIN_TOKEN
+      - name: GARAGE_METRICS_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: garage-secret
+            key: GARAGE_METRICS_TOKEN
+      - name: GARAGE_LOG_FORMAT
+        value: json
+    persistence:
+      enabled: true
+      # Metadata (sqlite) on Longhorn, data blocks on the TrueNAS NFS volume (pv-data.yaml).
+      meta:
+        storageClass: longhorn
+        size: 2Gi
+      data:
+        storageClass: nfs
+        size: 50Gi
+    # The NFS export is owned by 1000:1000; fsGroup only applies to the Longhorn volume.
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+    service:
+      # In-cluster only, for the bootstrap Job. Never routed.
+      admin:
+        enabled: true
+    ingress:
+      s3:
+        api:
+          enabled: true
+          className: traefik-internal
+          annotations:
+            traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
+            traefik.ingress.kubernetes.io/router.middlewares: networking-ipwhitelist@kubernetescrd
+            cert-manager.io/cluster-issuer: letsencrypt-production-internal
+            external-dns.alpha.kubernetes.io/target: quietwarrior.home.${INTERNAL_DOMAIN}
+          hosts:
+            - host: &host s3.home.${INTERNAL_DOMAIN}
+              paths:
+                - path: /
+                  pathType: Prefix
+          tls:
+            - secretName: garage-s3-tls
+              hosts:
+                - *host
+    # Not /health: it answers 503 until the bootstrap Job has applied a layout, and the Job
+    # only runs once this release is ready.
+    readinessProbe:
+      tcpSocket:
+        port: 3900
+      periodSeconds: 10
+    livenessProbe:
+      tcpSocket:
+        port: 3903
+      initialDelaySeconds: 10
+      periodSeconds: 30
+      failureThreshold: 5
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 1Gi

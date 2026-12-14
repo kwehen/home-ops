@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app garage
+  namespace: flux-system
+spec:
+  targetNamespace: garage
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: external-secrets
+    - name: longhorn
+  path: ./kubernetes/apps/storage/garage/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-operations
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 10m
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+---
+# Layout, bucket, keys and grants (see bootstrap/bootstrap.py). Its own Kustomization so it
+# runs only once Garage is ready; force: true recreates the (immutable) Job whenever its spec
+# changes, e.g. a new script ConfigMap hash. To re-run unchanged, delete the Job.
+# No postBuild substitution: the script needs none.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app garage-bootstrap
+  namespace: flux-system
+spec:
+  targetNamespace: garage
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: garage
+  path: ./kubernetes/apps/storage/garage/bootstrap
+  prune: true
+  force: true
+  sourceRef:
+    kind: GitRepository
+    name: home-operations
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 10m

@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./job.yaml
+# Hashed name: editing the script changes the Job spec, and Flux (force: true) re-runs it.
+configMapGenerator:
+  - name: garage-bootstrap
+    files:
+      - ./bootstrap.py

@@ -24,3 +24,4 @@ resources:
   - descheduler.yaml
   - datadog.yaml
   - reloader.yaml
+  - garage.yaml
