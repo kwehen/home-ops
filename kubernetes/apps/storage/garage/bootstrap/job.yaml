@@ -7,6 +7,10 @@ spec:
   backoffLimit: 4
   activeDeadlineSeconds: 900
   template:
+    metadata:
+      labels:
+        # no Datadog admission mutation: its hostPath volume violates PSA "restricted"
+        admission.datadoghq.com/enabled: "false"
     spec:
       restartPolicy: Never
       automountServiceAccountToken: false
