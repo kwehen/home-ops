@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: cert-manager
         namespace: flux-system
-      version: 1.21.*
+      version: 1.22.*
   install:
     crds: Create
   interval: 1m0s
