@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: garage
-      version: 0.10.8
+      version: 0.10.9
       sourceRef:
         kind: HelmRepository
         name: garage
