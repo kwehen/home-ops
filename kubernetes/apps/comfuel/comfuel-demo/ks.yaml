@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/gitrepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: comfuel-demo
+  namespace: flux-system
+spec:
+  # Short interval so `make release-bad` / `make release-good` (a commit to the
+  # demo repo) rolls out within about a minute for the deployment-tracking demo.
+  interval: 1m
+  url: https://github.com/kwehen/comfuel-demo
+  ref:
+    branch: main
+  ignore: |
+    # exclude all
+    /*
+    # include only the manifests
+    !/k8s
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: comfuel-demo
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: external-secrets
+  path: ./k8s/overlays/homelab
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: comfuel-demo
+  # Chaos scenarios (S7 OOMKill, S8 500s) make pods unhealthy on purpose,
+  # so do not gate the Kustomization on workload health.
+  wait: false
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m

@@ -1,0 +1,9 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # ComFuel demo (sales engineering interview). Manifests live in the public
+  # repo kwehen/comfuel-demo; this folder only points Flux at it.
+  # The comfuel namespace is created by the overlay itself.
+  - ./comfuel-demo/ks.yaml
