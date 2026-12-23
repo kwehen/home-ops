@@ -70,6 +70,20 @@ spec:
       logs:
         enabled: true
         containerCollectAll: true
+      # Live process list (Process Explorer) and Universal Service Monitoring.
+      processAgent:
+        processCollection: true
+      serviceMonitoring:
+        enabled: true
+      # Lets autodiscovery configs reference Kubernetes Secrets with
+      # ENC[k8s_secret@<ns>/<secret>/<key>]. Scoped to the listed secrets only.
+      secretBackend:
+        command: "/readsecret_multiple_providers.sh"
+        enableGlobalPermissions: false
+        roles:
+          - namespace: comfuel
+            secrets:
+              - comfuel-datadog
       confd:
         unifi-syslog.yaml: |-
           logs:
