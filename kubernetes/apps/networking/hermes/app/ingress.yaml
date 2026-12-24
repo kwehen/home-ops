@@ -1,0 +1,26 @@
+---
+# LAN-only on purpose: the WAN port forward goes to the external Traefik, which does not serve this class.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hermes-webapp
+  namespace: networking
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik-internal
+  rules:
+    - host: hermes.${EXTERNAL_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hermes-webapp
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - hermes.${EXTERNAL_DOMAIN}
+      secretName: external-default-tls
