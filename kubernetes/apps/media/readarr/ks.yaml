@@ -9,7 +9,7 @@ spec:
   targetNamespace: media
   dependsOn:
     - name: longhorn
-    - name: cloudnative-pg-cluster
+    - name: external-secrets-stores
   path: ./kubernetes/apps/media/readarr/app
   prune: true
   sourceRef:

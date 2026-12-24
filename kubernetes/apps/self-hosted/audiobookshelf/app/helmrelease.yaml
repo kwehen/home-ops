@@ -21,6 +21,7 @@ spec:
   values:
     controllers:
       audiobookshelf:
+        strategy: Recreate
         containers:
           app:
             image:
@@ -42,7 +43,7 @@ spec:
                     port: &port 80
                   initialDelaySeconds: 30
                   periodSeconds: 10
-                  timeoutSeconds: 1
+                  timeoutSeconds: 5
                   failureThreshold: 3
               readiness: *probes
               startup:

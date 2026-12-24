@@ -21,6 +21,7 @@ spec:
   values:
     controllers:
       qbittorrent:
+        strategy: Recreate
         labels:
           nfsMount: "true"
         annotations:
@@ -28,8 +29,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/onedr0p/qbittorrent-beta
-              tag: 5.0.3@sha256:4b9de3356475bd97fda3fb4d98f213e8d139aef15e7bd20dab72973e661901dd
+              repository: ghcr.io/home-operations/qbittorrent
+              tag: 5.3.1@sha256:fcdbc4ac4a66d8c205ac67e4fe1b578158aaee0a50369c3d04918977f4f359c4
             env:
               TZ: ${TIMEZONE}
               QBT_WEBUI_PORT: &port 80
@@ -54,9 +55,9 @@ spec:
             resources:
               requests:
                 cpu: 25m
-                memory: 1Gi
+                memory: 256Mi
               limits:
-                memory: 8Gi
+                memory: 2Gi
         pod:
           securityContext:
             runAsUser: 3002
@@ -65,17 +66,6 @@ spec:
             fsGroupChangePolicy: OnRootMismatch
     defaultPodOptions:
       terminationGracePeriodSeconds: 120
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              podAffinityTerm:
-                labelSelector:
-                  matchExpressions:
-                    - key: app.kubernetes.io/name
-                      operator: In
-                      values: ["sabnzbd"]
-                topologyKey: kubernetes.io/hostname
     service:
       app:
         controller: *app
@@ -125,7 +115,6 @@ spec:
         server: ${NFS_SERVER_IP}
         path: ${NFS_POOL_PATH}/media
         globalMounts:
-          - path: /media
-            subPath: torrents
+          - path: /data
       tmp:
         type: emptyDir

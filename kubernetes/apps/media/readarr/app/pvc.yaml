@@ -1,11 +1,27 @@
 ---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-restore-readarr
+provisioner: driver.longhorn.io
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  fsType: "ext4"
+  dataEngine: "v1"
+  backupTargetName: "default"
+  fromBackup: "s3://longhorn-backup@world/longhorn?backup=backup-744eec6e511549ec&volume=pvc-376e8a6a-5fb2-4427-ae8b-a45af544af18"
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: readarr
 spec:
-  accessModes: ["ReadWriteMany"]
+  accessModes: ["ReadWriteOnce"]
   resources:
     requests:
       storage: 5Gi
-  storageClassName: longhorn
+  storageClassName: longhorn-restore-readarr
