@@ -10,6 +10,7 @@ spec:
   dependsOn:
     - name: longhorn
     - name: traefik
+    - name: external-secrets-stores
   path: ./kubernetes/apps/media/qbittorrent/app
   prune: true
   sourceRef:
