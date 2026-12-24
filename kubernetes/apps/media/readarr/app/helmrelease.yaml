@@ -20,6 +20,7 @@ spec:
   values:
     controllers:
       readarr:
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         labels:
@@ -27,9 +28,10 @@ spec:
           postgres: "true"
         containers:
           app:
+            # Readarr is retired; Bookshelf is the maintained fork that keeps the Readarr database and READARR__ settings
             image:
-              repository: ghcr.io/joryirving/readarr-develop
-              tag: 0.4.10.2734@sha256:3ba6ee9565e841c3129b72103ffc8b2a94e58fa6e8496f0d8972cb290c6930e6
+              repository: ghcr.io/pennydreadful/bookshelf
+              tag: softcover-v0.4.21.182@sha256:23defe59522d0591ade31b2a59c674648f43be47fae769d93d32bb1e038c7170
             env:
               READARR__APP__INSTANCENAME: Readarr
               READARR__APP__THEME: dark
@@ -54,7 +56,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 3002
-        runAsGroup: 3002
+        runAsGroup: 3003
         fsGroup: 3003
         fsGroupChangePolicy: OnRootMismatch
         supplementalGroups: [10000]

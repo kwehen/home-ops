@@ -1,0 +1,28 @@
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-restore-audiobookshelf
+provisioner: driver.longhorn.io
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  fsType: "ext4"
+  dataEngine: "v1"
+  backupTargetName: "default"
+  fromBackup: "s3://longhorn-backup@world/longhorn?backup=backup-32c0e4d282b94912&volume=audiobooks-config"
+---
+# Provisions from the 2025-03-04 backup
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobooks-config
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: longhorn-restore-audiobookshelf
