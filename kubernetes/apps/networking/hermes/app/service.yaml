@@ -1,0 +1,33 @@
+---
+# No selector: the backend runs on a LAN host outside the cluster, so endpoints come from the EndpointSlice below.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes-webapp
+  namespace: networking
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 9120
+      targetPort: 9120
+      protocol: TCP
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: hermes-webapp-lan
+  namespace: networking
+  labels:
+    kubernetes.io/service-name: hermes-webapp
+    endpointslice.kubernetes.io/managed-by: flux
+addressType: IPv4
+ports:
+  - name: http
+    port: 9120
+    protocol: TCP
+endpoints:
+  - addresses:
+      - 10.0.0.109
+    conditions:
+      ready: true
