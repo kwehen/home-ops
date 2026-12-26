@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hotio/cloudflareddns
-              tag: latest@sha256:4128f4c73b842ef013823623bd1cdf815ab3a74d03915a5eaa88cf949eb65890
+              tag: latest@sha256:a91b6bdf6b391e9d712eb8c22f1ae76a3278491188d63b4a7286521accdbd00c
             env:
               TZ: ${TIMEZONE}
               PUID: 568
