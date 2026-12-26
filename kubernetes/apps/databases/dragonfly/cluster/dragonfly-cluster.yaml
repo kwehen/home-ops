@@ -29,6 +29,9 @@ spec:
     type: LoadBalancer
     annotations:
       metallb.io/loadBalancerIPs: 10.0.4.120
+      # MetalLB sets this itself. The operator strips annotations missing from this spec,
+      # so without it the two rewrite the Service in an endless loop.
+      metallb.io/ip-allocated-from-pool: metal-pool
   topologySpreadConstraints:
     - maxSkew: 1
       topologyKey: "kubernetes.io/hostname"

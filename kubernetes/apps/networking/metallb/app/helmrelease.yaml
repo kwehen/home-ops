@@ -19,5 +19,17 @@ spec:
   values:
     crds:
       enabled: true
+    controller:
+      livenessProbe:
+        timeoutSeconds: 5
+      readinessProbe:
+        timeoutSeconds: 5
     speaker:
-      ignoreExcludeLB: true 
+      ignoreExcludeLB: true
+      livenessProbe:
+        timeoutSeconds: 5
+      readinessProbe:
+        timeoutSeconds: 5
+      # FRR is only needed for BGP. This cluster announces over L2 only.
+      frr:
+        enabled: false
