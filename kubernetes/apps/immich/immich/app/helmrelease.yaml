@@ -5,6 +5,8 @@ metadata:
   namespace: flux-system
 spec:
   interval: 5m
+  # control-plane-2 can take over 5 minutes (the default) to start a pod
+  timeout: 15m
   chart:
     spec:
       chart: immich
@@ -124,6 +126,11 @@ spec:
               secretName: immich-tls
 
     machine-learning:
+      controllers:
+        main:
+          # The cache volume is ReadWriteOnce: a rolling update's new pod can't attach it
+          # while the old pod still holds it
+          strategy: Recreate
       resources:
         requests:
           cpu: 1000m
