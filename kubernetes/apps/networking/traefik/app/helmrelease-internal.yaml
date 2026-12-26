@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: traefik
         namespace: flux-system
-      version: 42.4.*
+      version: 43.4.*
   install:
     crds: Create
     remediation:
