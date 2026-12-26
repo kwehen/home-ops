@@ -6,6 +6,8 @@ metadata:
   name: paperless
 spec:
   interval: 30m
+  # Startup installs OCR languages and runs migrations, which can take several minutes
+  timeout: 15m
   chartRef:
     kind: OCIRepository
     name: app-template
@@ -25,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/paperless-ngx/paperless-ngx
-              tag: 2.20.0
+              tag: 2.20.15
             env:
               # Configure application
               PAPERLESS_SECRET_KEY:
@@ -81,8 +83,10 @@ spec:
               startup:
                 enabled: true
                 spec:
-                  failureThreshold: 30
-                  periodSeconds: 5
+                  # 10 minutes: 150s killed the container twice during startup on 2026-11-30
+                  failureThreshold: 60
+                  periodSeconds: 10
+                  timeoutSeconds: 5
             resources:
               requests:
                 cpu: 50m
