@@ -20,6 +20,8 @@ spec:
       retries: 3
     # createNamespace: true
   interval: 1m0s
+  # control-plane-2 can take over 5 minutes (the default) to start a pod
+  timeout: 15m
   releaseName: traefik-internal
   targetNamespace: networking
   upgrade:
